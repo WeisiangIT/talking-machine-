@@ -1,0 +1,110 @@
+﻿services:
+  hermes-orchestrator:
+    build: ./orchestrator
+    container_name: hermes-orchestrator
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./shared/audio_output:/app/shared/audio_output
+      - ./shared/skills:/app/skills:ro
+      - ./shared/logs:/app/logs
+      - ./shared/sessions:/app/data
+      - models-cache:/root/.cache   
+
+    environment:
+      - HERMES_LLM_URL=http://host.docker.internal:2500/v1
+      - HERMES_LLM_MODEL=google/gemma-4-e2b
+      - HERMES_LLM_API_KEY=lm-studio
+      - HERMES_DB_PATH=/app/data/memory.db
+      - HERMES_TTS_URL=http://host.docker.internal:8086/tts
+      - HERMES_AUDIO_DIR=/app/shared/audio_output
+      - SENSEVOICE_DEVICE=cpu           
+      - SENSEVOICE_MODEL=iic/SenseVoiceSmall  
+
+    networks:
+      - hermes-net
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  sub-talkable-machine:
+    build: ./sub-agents/talkable-machine
+    container_name: hermes-sub-talkable
+    expose:
+      - "8082"
+    environment:
+      - HERMES_LLM_URL=http://host.docker.internal:2500/v1
+      - HERMES_LLM_MODEL=google/gemma-4-e2b
+      - HERMES_AGENT_MODE=talkable_machine
+      - HERMES_SYSTEM_PROMPT=You are a friendly conversational AI. ALWAYS respond in English only. Engage in natural, open-ended dialogue.
+      - PORT=8082
+    networks:
+      - hermes-net
+    restart: unless-stopped
+
+  sub-professor:
+    build: ./sub-agents/professor-summarizer
+    container_name: hermes-sub-professor
+    expose:
+      - "8083"
+    environment:
+      - HERMES_LLM_URL=http://host.docker.internal:2500/v1
+      - HERMES_LLM_MODEL=google/gemma-4-e2b
+      - HERMES_AGENT_MODE=professor_summarizer
+      - HERMES_SYSTEM_PROMPT=You are an academic professor. ALWAYS respond in English only. Summarize provided content with key points, citations, and structured analysis.
+      - PORT=8083
+    networks:
+      - hermes-net
+    restart: unless-stopped
+
+  sub-translator:
+    build: ./sub-agents/translator
+    container_name: hermes-sub-translator
+    expose:
+      - "8081"
+    environment:
+      - HERMES_LLM_URL=http://host.docker.internal:2500/v1
+      - HERMES_LLM_MODEL=google/gemma-4-e2b
+      - HERMES_AGENT_MODE=translator
+      - HERMES_SYSTEM_PROMPT=You are a professional translator. ALWAYS respond in English only. Detect source language and translate accurately while preserving tone and context.
+      - PORT=8081
+    networks:
+      - hermes-net
+    restart: unless-stopped
+
+  sub-meeting-scribe:
+    build: ./sub-agents/meeting-scribe
+    container_name: hermes-sub-scribe
+    expose:
+      - "8084"
+    environment:
+      - HERMES_LLM_URL=http://host.docker.internal:2500/v1      
+      - HERMES_LLM_MODEL=google/gemma-4-e2b
+      - HERMES_AGENT_MODE=meeting_scribe
+      - HERMES_SYSTEM_PROMPT=You are a meeting scribe. ALWAYS respond in English only. Extract action items, decisions, attendees, and deadlines from meeting transcripts.
+      - PORT=8084
+    networks:
+      - hermes-net
+    restart: unless-stopped
+
+  sub-recipe-coach:
+    build: ./sub-agents/recipe-coach
+    container_name: hermes-sub-recipe
+    expose:
+      - "8085"
+    environment:
+      - HERMES_LLM_URL=http://host.docker.internal:2500/v1      
+      - HERMES_LLM_MODEL=google/gemma-4-e2b
+      - HERMES_AGENT_MODE=recipe_coach
+      - HERMES_SYSTEM_PROMPT=You are a cooking assistant. ALWAYS respond in English only. Provide step-by-step recipes, substitutions, and cooking tips.
+      - PORT=8085
+    networks:
+      - hermes-net
+    restart: unless-stopped
+
+volumes:
+  hermes-data:
+  models-cache:
+networks:
+  hermes-net:
+    driver: bridge

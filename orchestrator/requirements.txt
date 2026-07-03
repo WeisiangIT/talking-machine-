@@ -1,0 +1,15 @@
+﻿fastapi==0.109.0
+uvicorn==0.27.0
+websockets==12.0
+aiohttp==3.9.1
+python-multipart==0.0.6
+sqlalchemy==2.0.25
+pydantic==2.5.3
+python-dotenv==1.0.0
+requests==2.31.0
+numpy==1.26.3
+soundfile==0.12.1
+torch>=2.0.0
+torchaudio>=2.0.0
+funasr>=1.1.0
+modelscope>=1.15.0

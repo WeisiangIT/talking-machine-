@@ -1,0 +1,42 @@
+container name 
+
+sub-talkable-machine
+sub-translator
+hermes-orchestrator
+sub-meeting-scribe
+sub-professor
+sub-recipe-coach
+
+
+rebuild the docker after update  if nee to update (compose.yaml or requirement) 
+
+docker compose down
+docker rmi -f $(docker images -q hermes-docker*) 2>$null
+docker compose build --no-cache
+docker compose up -d
+
+rebuild the docker after update with codes
+
+docker compose down
+docker compose build 
+docker compose up -d
+
+
+Test connection with lm studio
+Invoke-RestMethod -Uri http://127.0.0.1:2500/v1/models
+
+upload file test
+curl.exe -v http://127.0.0.1:8081/upload -F "file=@testing/translate.wav"
+
+
+
+after restart laptop 
+
+Set-Location "C:\Users\wei siang\Documents\Saleseman bot\hermes-docker"
+python tts-server.py
+activate lm tudio server
+
+
+docker compose build hermes-orchestrator
+docker compose up -d hermes-orchestrator
+curl.exe -v http://127.0.0.1:8081/upload -F "file=@testing/translate.wav"
